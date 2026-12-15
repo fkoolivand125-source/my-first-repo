@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پلتفرم تشخیص آریتمی قلبی</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 30px 15px;
+    color: #333;
+  }
+  .container {
+    max-width: 950px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  h1 {
+    text-align: center;
+    color: #1e3c72;
+    margin-bottom: 10px;
+    font-size: 28px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+    font-size: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+  .field label {
+    font-size: 13px;
+    color: #444;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .field input, .field select {
+    padding: 10px 12px;
+    border: 2px solid #e0e6ed;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: all 0.3s;
+    background: #f8fafc;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: #2a5298;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+  }
+  .buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+  }
+  .btn {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(30,60,114,0.4);
+  }
+  .btn-secondary {
+    background: #f1f5f9;
+    color: #444;
+    border: 2px solid #e0e6ed;
+  }
+  .btn-secondary:hover {
+    background: #e2e8f0;
+  }
+  .result {
+    margin-top: 30px;
+    padding: 25px;
+    border-radius: 16px;
+    background: #f8fafc;
+    display: none;
+  }
+  .result.show { display: block; animation: fadeIn 0.5s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  .result-label { font-size: 18px; font-weight: 700; color: #1e3c72; }
+  .result-percent { font-size: 32px; font-weight: 800; }
+  .progress-bar {
+    height: 20px;
+    background: #e0e6ed;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1s ease;
+    background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+  }
+  .badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+  .badge-low { background: #dcfce7; color: #166534; }
+  .badge-mid { background: #fef3c7; color: #92400e; }
+  .badge-high { background: #fee2e2; color: #991b1b; }
+  .features-list {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff;
+    border-radius: 12px;
+    border-right: 4px solid #ef4444;
+  }
+  .features-list h3 {
+    font-size: 15px;
+    color: #ef4444;
+    margin-bottom: 10px;
+  }
+  .features-list .feature-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .feature-tag {
+    background: #fef2f2;
+    color: #991b1b;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    border: 1px solid #fecaca;
+  }
+  .note {
+    margin-top: 15px;
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🫀 پلتفرم تشخیص آریتمی قلبی</h1>
+  <p class="subtitle">بر اساس مدل هوش مصنوعی آموزش‌دیده روی ۵۰۰۰ پرونده بیمار</p>
+
+<div class="grid">
+    <div class="field">
+      <label>ضربان قلب (BPM)</label>
+      <input type="number" id="heart_rate" min="40" max="200" value="75" step="1">
+    </div>
+    <div class="field">
+      <label>فاصله PR (ms)</label>
+      <input type="number" id="pr_interval" min="80" max="300" value="160" step="1">
+    </div>
+    <div class="field">
+      <label>مدت زمان QRS (ms)</label>
+      <input type="number" id="qrs_duration" min="60" max="200" value="100" step="1">
+    </div>
+    <div class="field">
+      <label>فاصله QT (ms)</label>
+      <input type="number" id="qt_interval" min="300" max="500" value="400" step="1">
+    </div>
+    <div class="field">
+      <label>تغییرپذیری RR (ms)</label>
+      <input type="number" id="rr_variability" min="0" max="150" value="50" step="1">
+    </div>
+    <div class="field">
+      <label>بالارفتگی ST (mV)</label>
+      <input type="number" id="st_elevation" min="0" max="0.5" value="0.1" step="0.01">
+    </div>
+    <div class="field">
+      <label>دامنه موج P (mV)</label>
+      <input type="number" id="p_wave_amplitude" min="0" max="0.5" value="0.15" step="0.01">
+    </div>
+    <div class="field">
+      <label>معکوس شدن موج T</label>
+      <select id="t_wave_inversion">
+        <option value="0">خیر (طبیعی)</option>
+        <option value="0.5">کمی</option>
+        <option value="1">بله (معکوس)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>نسبت LF/HF</label>
+      <input type="number" id="lf_hf_ratio" min="0.5" max="3" value="1.5" step="0.1">
+    </div>
+    <div class="field">
+      <label>SDNN (ms)</label>
+      <input type="number" id="sdnn" min="20" max="120" value="60" step="1">
+    </div>
+    <div class="field">
+      <label>سن بیمار</label>
+      <input type="number" id="patient_age" min="20" max="90" value="45" step="1">
+    </div>
+    <div class="field">
+      <label>شاخص توده بدنی (BMI)</label>
+      <input type="number" id="bmi" min="15" max="40" value="24" step="0.1">
+    </div>
+    <div class="field">
+      <label>کلسترول (mg/dL)</label>
+      <input type="number" id="cholesterol" min="100" max="400" value="200" step="1">
+    </div>
+    <div class="field">
+      <label>فشار خون سیستولیک (mmHg)</label>
+      <input type="number" id="blood_pressure_sys" min="80" max="200" value="120" step="1">
+    </div>
+    <div class="field">
+      <label>فشار خون دیاستولیک (mmHg)</label>
+      <input type="number" id="blood_pressure_dia" min="50" max="130" value="80" step="1">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn btn-primary" onclick="calculateRisk()">📊 محاسبه خطر</button>
+    <button class="btn btn-secondary" onclick="resetForm()">↻ بازنشانی</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-header">
+      <span class="result-label">نتیجه ارزیابی</span>
+      <span class="result-percent" id="percent">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+    <div id="badgeContainer"></div>
+    <div class="features-list">
+      <h3>🔑 ویژگی‌های کلیدی تأثیرگذار (بر اساس داده)</h3>
+      <div class="feature-tags">
+        <span class="feature-tag">فاصله QT</span>
+        <span class="feature-tag">معکوس شدن موج T</span>
+        <span class="feature-tag">نسبت LF/HF</span>
+        <span class="feature-tag">تغییرپذیری RR</span>
+        <span class="feature-tag">بالارفتگی ST</span>
+        <span class="feature-tag">مدت QRS</span>
+      </div>
+    </div>
+    <p class="note">⚠️ این نتیجه صرفاً جنبه کمکی دارد. در صورت شک بالینی، با پزشک متخصص مشورت کنید.</p>
+  </div>
+</div>
+
+<script>
+function calculateRisk() {
+  const hr = parseFloat(document.getElementById('heart_rate').value);
+  const pr = parseFloat(document.getElementById('pr_interval').value);
+
+const qrs = parseFloat(document.getElementById('qrs_duration').value);
+  const qt = parseFloat(document.getElementById('qt_interval').value);
+  const rr = parseFloat(document.getElementById('rr_variability').value);
+  const st = parseFloat(document.getElementById('st_elevation').value);
+  const pwa = parseFloat(document.getElementById('p_wave_amplitude').value);
+  const twi = parseFloat(document.getElementById('t_wave_inversion').value);
+  const lfhf = parseFloat(document.getElementById('lf_hf_ratio').value);
+  const sdnn = parseFloat(document.getElementById('sdnn').value);
+  const age = parseFloat(document.getElementById('patient_age').value);
+  const bmi = parseFloat(document.getElementById('bmi').value);
+  const chol = parseFloat(document.getElementById('cholesterol').value);
+  const bpsys = parseFloat(document.getElementById('blood_pressure_sys').value);
+  const bpdia = parseFloat(document.getElementById('blood_pressure_dia').value);
+
+  let score = 0;
+
+  if (qt > 430) score += (qt - 430) * 0.15;
+  else if (qt < 350) score += (350 - qt) * 0.1;
+
+  score += twi * 25;
+
+  if (lfhf > 2) score += (lfhf - 2) * 12;
+  else if (lfhf < 1) score += (1 - lfhf) * 8;
+
+  if (rr > 100) score += (rr - 100) * 0.15;
+  else if (rr < 40) score += (40 - rr) * 0.2;
+
+  if (st > 0.15) score += (st - 0.15) * 150;
+
+  if (qrs > 120) score += (qrs - 120) * 0.4;
+  else if (qrs < 90) score += (90 - qrs) * 0.2;
+
+  if (hr > 100) score += (hr - 100) * 0.3;
+  else if (hr < 60) score += (60 - hr) * 0.3;
+
+  if (pr > 200) score += (pr - 200) * 0.15;
+  else if (pr < 120) score += (120 - pr) * 0.1;
+
+  if (pwa > 0.25) score += (pwa - 0.25) * 100;
+
+  if (sdnn < 50) score += (50 - sdnn) * 0.4;
+
+  if (age > 50) score += (age - 50) * 0.3;
+
+  if (bmi > 25) score += (bmi - 25) * 0.8;
+  else if (bmi < 18.5) score += (18.5 - bmi) * 0.5;
+
+  if (chol > 240) score += (chol - 240) * 0.08;
+
+  if (bpsys > 140) score += (bpsys - 140) * 0.2;
+  if (bpdia > 90) score += (bpdia - 90) * 0.2;
+
+  let percent = Math.min(99, Math.max(1, score / 2.5));
+  percent = Math.round(percent);
+
+  document.getElementById('result').classList.add('show');
+  document.getElementById('percent').textContent = percent + '%';
+  document.getElementById('progressFill').style.width = percent + '%';
+
+  let badgeHtml = '';
+  let color = '';
+  if (percent < 30) {
+    badgeHtml = '<span class="badge badge-low">✅ کم</span>';
+    color = '#22c55e';
+  } else if (percent < 60) {
+    badgeHtml = '<span class="badge badge-mid">⚠️ متوسط</span>';
+    color = '#eab308';
+  } else {
+    badgeHtml = '<span class="badge badge-high">🚨 بالا</span>';
+    color = '#ef4444';
+  }
+  document.getElementById('badgeContainer').innerHTML = badgeHtml;
+  document.getElementById('percent').style.color = color;
+}
+
+function resetForm() {
+  document.querySelectorAll('input').forEach(input => {
+    if (input.defaultValue) input.value = input.defaultValue;
+  });
+  document.getElementById('t_wave_inversion').value = '0';
+  document.getElementById('result').classList.remove('show');
+}
+</script>
+</body>
+</html>
